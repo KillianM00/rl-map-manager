@@ -1,14 +1,30 @@
-# RL Map Manager
+# RL Map Manager — Desktop Catalog and Content Installation
 
-[![Tests](https://github.com/KillianM00/rl-map-manager/actions/workflows/test.yml/badge.svg)](https://github.com/KillianM00/rl-map-manager/actions/workflows/test.yml)
+**Python · PySide6 · HTTP · JSON · VDF**
 
-A clean desktop browser for Rocket League custom workshop maps. Picks up the BakkesMod **Workshop Map Loader** plugin's `CustomMaps` folder automatically and installs maps into it with one click — no Steam account, no SteamCMD, no `.upk` swapping.
+A desktop catalog and installation utility for Rocket League community maps. The engineering work connects an asynchronous user interface with metadata caching, identifier resolution, external content sources, and filesystem installation layouts.
 
-## Why this exists
+## Engineering focus
+
+- **Data integration:** JSON catalogs, Steam workshop identifiers, and VDF parsing reconcile metadata from different sources.
+- **Caching and transport:** Backend helpers cache catalog/release/image metadata and isolate download behavior from the Qt interface.
+- **Desktop workflow:** PySide6 presents search and installation operations while the backend manages content layout and local paths.
+
+## Evidence and scope
+
+External catalogs and download services can change or become unavailable. Compatibility depends on the local game/mod setup and content source. The November 2026 transport test run passed two tests; a full Windows GUI/install workflow was not rerun.
+
+## Source guide
+
+- [Catalog, transport, and installation helpers](backend.py)
+- [Desktop UI](rlmm.py)
+- [Transport tests](tests/test_transport.py)
+
+## Problem and workflow
 
 Rocket League's Steam Workshop went read-only when the game moved to Epic in 2020. Steam's own CDN no longer hands out workshop files anonymously, and `SteamWorkshopDownloader`-style tools fail with `ERROR! Download item ... failed (Failure)` because they try to use `+login anonymous`. This project uses the community GitLab mirror at `celab.jetfox.ovh`, which is the same backend the [Workshop Map Loader & Downloader](https://github.com/Vyncc/Workshop-Map-Loader-Downloader) plugin uses. This app exposes that mirror as a polished standalone browser with richer metadata pulled from Steam.
 
-## Features
+## Capabilities
 
 - Browses **a changing catalog of community maps** from the `celab.jetfox.ovh` community mirror (all namespaces, deduplicated).
 - Every card has a preview image with a 3-tier fallback chain (Steam Workshop image → release asset → repo image → generated placeholder).
@@ -17,7 +33,7 @@ Rocket League's Steam Workshop went read-only when the game moved to Epic in 202
 - Responsive flow layout — cards reflow to fit any window size.
 - Sort by name, newest, or Steam popularity. Search across title, description, and author.
 - Window geometry, sort choice, and folder picks persist between sessions.
-- Local cache means subsequent launches are instant.
+- Local caching reduces repeated metadata requests.
 
 ## Install
 
@@ -41,7 +57,7 @@ pythonw.exe "C:\path\to\rl-map-manager\rlmm.py"
 1. App reads `%APPDATA%\bakkesmod\bakkesmod\data\WorkshopMapLoader\workshopmaploader.cfg` to find your `MapsFolderPath`.
 2. Falls back to `%USERPROFILE%\Documents\My Games\Rocket League\CustomMaps\` if the cfg is missing.
 3. Click a map → "Download && Install" → app fetches the release zip from celab, extracts the `.upk`/`.udk`, and drops it into `<CustomMaps>\<SafeName>\<SafeName>.upk`.
-4. WML's in-game UI lists it instantly. No restart needed.
+4. WML discovers installed content according to its current refresh behavior.
 
 The "Remove" button deletes only the specific subfolder this app created — it never touches maps you installed yourself by other means.
 
